@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Día de la Coca-Cola | La felicidad sabe mejor compartida</title>
+    <!-- Fuente moderna y elegante combinada con un toque retro -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Librería para la explosión de confeti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        /* Variables y Configuración Base */
+        :root {
+            --coca-red: #F40009;
+            --dark-red: #8B0000;
+            --black: #111111;
+            --white: #FFFFFF;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--black), var(--dark-red), var(--coca-red));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--white);
+            overflow-x: hidden;
+            transition: background 1s ease;
+        }
+
+        body.night-mode {
+            background: linear-gradient(135deg, #000000, #1a0000, #330000);
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Glassmorphism Util */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* Burbujas del Fondo */
+        #bubbles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bubble {
+            position: absolute;
+            bottom: -20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            to { transform: translateY(-110vh) scale(1.5); opacity: 0; }
+        }
+
+        /* Secciones Generales */
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+            padding: 2rem;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s ease-out;
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* HERO SECTION */
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 5rem;
+            text-align: center;
+            text-shadow: 2px 4px 10px rgba(0,0,0,0.5);
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #fff, #ffd1d1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            font-weight: 300;
+            margin-bottom: 3rem;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .bottle-container {
+            width: 200px;
+            height: 400px;
+            background: url('https://images.unsplash.com/photo-1622483767028-3f66f32aef97?q=80&w=600&auto=format&fit=crop') center/cover;
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 0 20px rgba(255,255,255,0.5);
+            margin-bottom: 3rem;
+            animation: floatBottle 4s ease-in-out infinite;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .bottle-container:hover {
+            transform: scale(1.05) rotate(5deg);
+        }
+
+        @keyframes floatBottle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .btn-destapa {
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--white);
+            background: rgba(244, 0, 9, 0.8);
+            border: 2px solid rgba(255,255,255,0.5);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-destapa:hover {
+            background: var(--white);
+            color: var(--coca-red);
+            box-shadow: 0 0 30px rgba(244, 0, 9, 0.8);
+        }
+
+        /* TIMELINE & GALERÍA */
+        .timeline-container {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 1200px;
+        }
+
+        .timeline-card {
+            width: 300px;
+            padding: 2rem;
+            text-align: center;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .timeline-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 15px 40px rgba(244,0,9,0.4);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .timeline-year {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: #ffd1d1;
+            margin-bottom: 1rem;
+        }
+
+        /* SECCIÓN DIVERTIDA: MINI-JUEGO */
+        #game-area {
+            width: 100%;
+            max-width: 600px;
+            height: 400px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            cursor: crosshair;
+        }
+
+        .score-board {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .tapa {
+            width: 50px;
+            height: 50px;
+            background: radial-gradient(circle, #F40009 60%, #cc0000 100%);
+            border: 3px solid #fff;
+            border-radius: 50%;
+            position: absolute;
+            top: -60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+            color: white;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5), 0 5px 15px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        
+        .tapa::after {
+            content: "Coca-Cola";
+            font-size: 8px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .tapa:active {
+            transform: scale(0.8);
+        }
+
+        /* MENSAJE FINAL */
+        .final-message {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            text-align: center;
+            line-height: 1.2;
+            text-shadow: 0 0 20px rgba(244,0,9,0.8);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title { font-size: 3rem; }
+            .hero-subtitle { font-size: 1rem; }
+            .timeline-card { width: 100%; }
+            .final-message { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Audio oculto para experiencia sensorial -->
+    <audio id="openSound" src="https://assets.mixkit.co/active_storage/sfx/238/238-preview.mp3"></audio>
+
+    <div id="bubbles-container"></div>
+
+    <!-- HERO SECTION -->
+    <section id="hero">
+        <h1 class="hero-title">¡Feliz Día de la Coca-Cola!</h1>
+        <p class="hero-subtitle">Celebrando la bebida que une generaciones.</p>
+        
+        <!-- Botella hiperrealista (representada con estilos y parallax simple) -->
+        <div class="bottle-container glass" id="hero-bottle"></div>
+        
+        <button class="btn-destapa glass" id="btn-destapa">Destapa la felicidad</button>
+    </section>
+
+    <!-- TIMELINE INTERACTIVA -->
+    <section id="timeline">
+        <h2 style="font-size: 3rem; margin-bottom: 3rem; font-family: 'Playfair Display', serif;">Una Historia de Refresco</h2>
+        <div class="timeline-container">
+            <div class="timeline-card glass">
+                <div class="timeline-year">1886</div>
+                <p>Nace la magia en Atlanta, Georgia, de la mano del Dr. John Pemberton.</p>
+            </div>
+            <div class="timeline-card glass">
+                <div class="timeline-year">1915</div>
+                <p>Nace la inconfundible botella Contour, diseñada para ser reconocida incluso en la oscuridad.</p>
+            </div>
+            <div class="timeline-card glass">
+                <div class="timeline-year">Hoy</div>
+                <p>Una presencia global que sigue compartiendo momentos de felicidad en cada mesa.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN DIVERTIDA: MINI-JUEGO -->
+    <section id="juego">
+        <h2 style="font-size: 2.5rem; margin-bottom: 1rem; font-family: 'Playfair Display', serif;">Atrapa las Tapas</h2>
+        <p style="margin-bottom: 2rem;">Haz clic en las tapas antes de que caigan.</p>
+        <div class="score-board">Puntos: <span id="score">0</span></div>
+        <div id="game-area" class="glass">
+            <!-- Las tapas se generarán aquí con JS -->
+        </div>
+        <button class="btn-destapa glass" id="btn-start-game" style="margin-top: 2rem; font-size: 1rem; padding: 0.8rem 2rem;">Iniciar Juego</button>
+    </section>
+
+    <!-- MENSAJE FINAL -->
+    <section id="final">
+        <h1 class="final-message">"La felicidad sabe mejor<br>cuando se comparte."</h1>
+        <p style="margin-top: 2rem; font-weight: 300;">Desarrollado con pasión para el Día de la Coca-Cola.</p>
+    </section>
+
+    <script>
+        // Mensaje secreto en consola
+        console.log("%c¡Hola Miguel, disfruta del código! 🚀", "color: #F40009; font-size: 20px; font-weight: bold; background: white; padding: 5px 10px; border-radius: 5px;");
+
+        // --- 1. Generador de Burbujas ---
+        const bubblesContainer = document.getElementById('bubbles-container');
+        function createBubble() {
+            const bubble = document.createElement('div');
+            bubble.classList.add('bubble');
+            
+            // Tamaño aleatorio
+            const size = Math.random() * 15 + 5; 
+            bubble.style.width = `${size}px`;
+            bubble.style.height = `${size}px`;
+            
+            // Posición aleatoria
+            bubble.style.left = `${Math.random() * 100}vw`;
+            
+            // Duración aleatoria
+            const duration = Math.random() * 5 + 3;
+            bubble.style.animationDuration = `${duration}s`;
+            
+            bubblesContainer.appendChild(bubble);
+            
+            // Limpiar burbujas del DOM
+            setTimeout(() => {
+                bubble.remove();
+            }, duration * 1000);
+        }
+        setInterval(createBubble, 200);
+
+        // --- 2. Interacciones del Hero y Explosión ---
+        const btnDestapa = document.getElementById('btn-destapa');
+        const audio = document.getElementById('openSound');
+
+        btnDestapa.addEventListener('click', () => {
+            // Reproducir sonido
+            audio.currentTime = 0;
+            audio.play().catch(e => console.log("Interacción requerida para audio"));
+
+            // Explosión de confeti usando Canvas Confetti
+            confetti({
+                particleCount: 150,
+                spread: 100,
+                origin: { y: 0.6 },
+                colors: ['#F40009', '#FFFFFF', '#000000']
+            });
+
+            btnDestapa.textContent = "¡Felicidad Destapada!";
+            setTimeout(() => btnDestapa.textContent = "Destapa la felicidad", 3000);
+        });
+
+        // Botella interactiva con el mouse (Efecto parallax simple)
+        const heroBottle = document.getElementById('hero-bottle');
+        document.addEventListener('mousemove', (e) => {
+            const x = (window.innerWidth / 2 - e.pageX) / 40;
+            const y = (window.innerHeight / 2 - e.pageY) / 40;
+            heroBottle.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+        });
+
+        // --- 3. Scroll Animations (Intersection Observer) ---
+        const sections = document.querySelectorAll('section');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        sections.forEach(section => observer.observe(section));
+
+        // --- 4. Mini-juego: Atrapa las Tapas ---
+        const gameArea = document.getElementById('game-area');
+        const scoreDisplay = document.getElementById('score');
+        const btnStartGame = document.getElementById('btn-start-game');
+        let score = 0;
+        let gameInterval;
+        let isPlaying = false;
+
+        function spawnTapa() {
+            if (!isPlaying) return;
+            const tapa = document.createElement('div');
+            tapa.classList.add('tapa');
+            
+            // Posición horizontal aleatoria dentro del área
+            const maxX = gameArea.clientWidth - 50;
+            tapa.style.left = `${Math.floor(Math.random() * maxX)}px`;
+            
+            gameArea.appendChild(tapa);
+
+            // Animación de caída
+            let pos = -60;
+            const fallSpeed = Math.random() * 2 + 2; 
+            
+            const fallInterval = setInterval(() => {
+                if(pos > gameArea.clientHeight) {
+                    clearInterval(fallInterval);
+                    tapa.remove();
+                } else {
+                    pos += fallSpeed;
+                    tapa.style.top = `${pos}px`;
+                }
+            }, 20);
+
+            // Clic en la tapa
+            tapa.addEventListener('click', () => {
+                score += 10;
+                scoreDisplay.textContent = score;
+                clearInterval(fallInterval);
+                tapa.style.transform = "scale(0)";
+                
+                // Pequeño confeti localizado
+                const rect = tapa.getBoundingClientRect();
+                const x = (rect.left + rect.width / 2) / window.innerWidth;
+                const y = (rect.top + rect.height / 2) / window.innerHeight;
+                confetti({ particleCount: 20, spread: 40, origin: { x, y }, colors: ['#F40009', '#FFF'] });
+                
+                setTimeout(() => tapa.remove(), 100);
+            });
+        }
+
+        btnStartGame.addEventListener('click', () => {
+            if (isPlaying) return;
+            isPlaying = true;
+            score = 0;
+            scoreDisplay.textContent = score;
+            gameArea.innerHTML = ''; 
+            btnStartGame.textContent = "Jugando...";
+            
+            gameInterval = setInterval(spawnTapa, 800);
+
+            // Terminar juego después de 15 segundos
+            setTimeout(() => {
+                isPlaying = false;
+                clearInterval(gameInterval);
+                btnStartGame.textContent = "Jugar de Nuevo";
+                gameArea.innerHTML = `<h3 style="text-align:center; padding-top: 150px; font-family:'Playfair Display'; font-size:2rem;">¡Fin del juego!<br>Puntos: ${score}</h3>`;
+            }, 15000);
+        });
+
+        // --- 5. Easter Egg: Cambio de colores nocturno automático ---
+        // Cambia al modo oscuro si son más de las 18:00 (6 PM)
+        const hour = new Date().getHours();
+        if(hour >= 18 || hour < 6) {
+            document.body.classList.add('night-mode');
+        }
+    </script>
+</body>
+</html>
